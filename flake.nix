@@ -30,18 +30,58 @@
       catalogValid = builtins.all (entry: validApp entry.name entry.value)
         (builtins.attrValues (builtins.mapAttrs (name: value: { inherit name value; }) catalog))
         && builtins.length appIds == builtins.length (nixpkgs.lib.unique appIds);
-      moduleFor = app: { ... }: {
-        services.hanix.hanixapp.${app.instanceId} = {
-          inherit (app) units mainUnit port readiness startupTimeout shutdownTimeout resources dependencies storage;
-          package = app.package;
-          capabilities = {
-            sso = app.capabilities.sso;
-            storage = app.capabilities.storage;
+      applicationManifest = app: settings:
+        let
+          spec = {
+            schemaVersion = 1;
+            inherit (app) instanceId appId version;
+            package = toString app.package;
+            appType = settings.appType;
+            inherit (settings) units mainUnit port readiness startupTimeout shutdownTimeout;
+            resources = settings.resources;
+            dependencies = settings.dependencies;
+            storage = settings.storage;
+            storageRequired = settings.storageRequired;
+            capabilities = app.capabilities;
+            web = settings.web;
+            sso = settings.sso;
           };
+        in spec // {
+          specDigest = builtins.hashString "sha256" (builtins.toJSON spec);
         };
-      };
+      moduleFor = app: { config, lib, ... }:
+        let settings = config.services.hanix.hanixapp.${app.instanceId};
+        in {
+          config = lib.mkMerge [
+            {
+              services.hanix.hanixapp.${app.instanceId} = {
+                inherit (app)
+                  units
+                  mainUnit
+                  port
+                  readiness
+                  startupTimeout
+                  shutdownTimeout
+                  resources
+                  dependencies
+                  storage
+                  ;
+                package = app.package;
+                capabilities = {
+                  sso = app.capabilities.sso;
+                  storage = app.capabilities.storage;
+                };
+              };
+            }
+            (lib.mkIf settings.enabled {
+              environment.etc."hanix/apps/${app.instanceId}.json".text =
+                builtins.toJSON (applicationManifest app settings);
+            })
+          ];
+        };
     in {
       hanixApps = catalog;
+      inherit applicationManifest;
       nixosModules.default = { config, pkgs, ... }:
         assert catalogValid;
         {

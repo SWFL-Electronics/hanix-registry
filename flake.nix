@@ -86,6 +86,15 @@
             }).config.services.hanix.hanixapp.hanix-portal.port)}"
             touch $out
           '';
+          unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''
+            test "${toString (let invalid = builtins.tryEval (builtins.deepSeq ((nixpkgs.lib.nixosSystem {
+              inherit system;
+              modules = [ self.nixosModules.default {
+                services.hanix.hanixapp.not-registered.enabled = true;
+              } ];
+            }).config.assertions) true); in !invalid.success)}" = 1
+            touch $out
+          '';
         });
     };
 }

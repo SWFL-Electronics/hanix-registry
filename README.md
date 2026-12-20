@@ -1,27 +1,14 @@
-# HaNix registry
+# HaNix application registry
 
-This flake is the pinned application catalog boundary. Its `flake.lock` pins
-the Nix inputs, `hanixContract` declares the compatible core schema, and
-`hanixApps` exports versioned application metadata plus native NixOS modules.
+This repository is a thin Nix flake catalog. Each application lives in its
+own versioned repository and exports its package, native NixOS module and
+`hanixApps.<name>` contract. The registry pins those flakes, exposes the
+combined `hanixApps` catalog and imports the registered modules through one
+`nixosModules.default` output.
 
-The registry contains no credentials and no runtime scheduler state. Managed
-fleets consume a pinned revision; they do not maintain a registry checkout.
+The registry owns no application implementation, site configuration,
+credentials or runtime state. Its lock file pins the exact application and
+core revisions; fleets pin the registry independently from HaNix core.
 
-Read the [registry wiki](wiki/README.md) for the application standard,
-authoring workflow, contract and test guidance.
-
-## SSO convention
-
-Applications declare `sso` capabilities and endpoint declarations select
-`none`, `oidc`, `saml`, or `proxy`; core validation rejects unsupported modes.
-Proxy identity headers are trusted only from the configured ingress. Authentik
-is optional, never required for SSH or the controller, and provider credentials
-remain runtime-only.
-
-## App authoring workflow
-
-Add a package and native NixOS module, declare lifecycle, systemd units, ports,
-readiness, placement, capabilities, storage and provider dependencies, then
-add a disposable NixOS test. Run `nix flake check`, export the metadata and
-module, and update the consuming fleet's pinned registry input. The scheduler
-continues to own assignment and readiness; registry modules describe services.
+See [the authoring guide](wiki/app-authoring.md) for the contract and
+deployment workflow.

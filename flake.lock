@@ -1,22 +1,27 @@
 {
   "nodes": {
-    "nixpkgs": {
+    "hanix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
-        "lastModified": 1751274312,
-        "narHash": "sha256-/bVBlRpECLVzjV19t5KMdMFWSwKLtb5RyXdjz3LJT+g=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "50ab793786d9de88ee30ec4e4c24fb4236fc2674",
+        "lastModified": 1797799301,
+        "narHash": "sha256-stHywMTcXgrKgFjy70M3v3LfY8ojJ0O118r5FQBOfZw=",
+        "owner": "SWFL-Electronics",
+        "repo": "hanix",
+        "rev": "553ec83ecad83af58bdd784a08b6b3c3f4c2fa85",
         "type": "github"
       },
       "original": {
-        "owner": "NixOS",
-        "ref": "nixos-24.11",
-        "repo": "nixpkgs",
+        "owner": "SWFL-Electronics",
+        "ref": "main",
+        "repo": "hanix",
         "type": "github"
       }
     },
-    "nixpkgs_2": {
+    "nixpkgs": {
       "locked": {
         "lastModified": 1751274312,
         "narHash": "sha256-/bVBlRpECLVzjV19t5KMdMFWSwKLtb5RyXdjz3LJT+g=",
@@ -34,25 +39,28 @@
     },
     "portal": {
       "inputs": {
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": [
+          "nixpkgs"
+        ]
       },
       "locked": {
-        "lastModified": 1797571407,
-        "narHash": "sha256-5J/FYJEPDZv2XFDmIxHEOCcyGUpfXFp1N9IGHTOvdQU=",
-        "owner": "MossTeK-LLC",
+        "lastModified": 1797799301,
+        "narHash": "sha256-Dt1JYAJIS3qjqXOoOdx0OrIkI1wsEkiwwCEDgXnOrbo=",
+        "owner": "SWFL-Electronics",
         "repo": "hanix-portal",
-        "rev": "5fadd711f929a6fa2b1873e19afb5ad33bc906c8",
+        "rev": "6ad1da0b26ae925a19e67d35041b68533cabb618",
         "type": "github"
       },
       "original": {
-        "owner": "MossTeK-LLC",
-        "ref": "5fadd71",
+        "owner": "SWFL-Electronics",
+        "ref": "main",
         "repo": "hanix-portal",
         "type": "github"
       }
     },
     "root": {
       "inputs": {
+        "hanix": "hanix",
         "nixpkgs": "nixpkgs",
         "portal": "portal"
       }

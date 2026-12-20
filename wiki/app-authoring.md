@@ -1,71 +1,35 @@
 # Authoring a registry application
 
-## Create metadata
+Each app has its own repository and flake. Its flake exports a package, one
+NixOS module, and a `hanixApps.<name>` record with the stable app ID and
+instance ID, version, compatible systems, capabilities, unit contract,
+readiness, resources, dependencies and storage requirements. The module owns
+typed app-specific settings and its managed unit; it does not own placement,
+etcd state or failover.
 
-Export a native NixOS module and metadata identifying the exact source:
+The registry pins each app input and exposes the records as `hanixApps`. Its
+single `nixosModules.default` imports the core's typed common option module
+and each app module, then supplies the catalog's package and common defaults.
+There is no second hand-maintained metadata list or application implementation
+in the registry.
 
-```nix
-hanixApps.example = {
-  schemaVersion = 1;
-  appId = "example.app";
-  title = "Example service";
-  description = "A disposable reference service.";
-  upstreamVersion = "1.0.0";
-  flakeRevision = "<immutable-source-revision>";
-  instanceId = "example";
-  contractVersion = 1;
-  systems = [ "x86_64-linux" "aarch64-linux" ];
-  capabilities = { web = true; sso = false; storage = false; };
-  module = ./modules/example.nix;
-};
-```
+## Group declaration
 
-Metadata is generated from Nix source; do not duplicate it in a manual
-JSON/YAML/TOML catalog.
-
-## Implement the module
-
-Declare typed options, packages, systemd units, readiness and service-specific
-settings. Bind privately. Do not put scheduler, etcd ownership or failover
-logic in the app module, and do not embed credentials or fixed production
-addresses.
+Enable any registered app with the same public option:
 
 ```nix
-services.hanix.apps.example = {
-  enable = true;
-  appType = "singleton";
-  placement.groups = [ "workload" ];
-  units = [ "example.service" ];
-  mainUnit = "example.service";
-  port = 8080;
-  web.enable = true;
-  web.domain = "example.example.org";
-  readiness = "tcp";
-};
+services.hanix.hanixapp.example.enabled = true;
 ```
+
+Groups may set common placement, web, storage or SSO values. App-specific
+values use typed options declared by that app's module below the same app key.
+Unknown app names, invalid common values, duplicate stable IDs and unsupported
+systems fail evaluation.
 
 ## Test and pin
 
-Use `pkgs.nixosTest` for evaluation, startup, readiness, private endpoint,
-ineligible configuration, provider failure and persistent-data behavior.
-
-```sh
-nix flake check --accept-flake-config
-nix build .#checks.x86_64-linux.exampleVm --accept-flake-config --no-link
-```
-
-Export the module and metadata, update the private fleet's locked registry
-input, evaluate the affected configuration, and review the lock diff. A source
-push is not a deployment until the consuming fleet fetches, builds, activates
-and reports the intended revision.
-
-## Review checklist
-
-- stable ID and exact source revision;
-- compatible contract/schema version and systems;
-- lifecycle, placement and systemd unit graph;
-- readiness and endpoint publication;
-- storage/provider/dependency behavior;
-- supported and unsupported SSO modes;
-- no secrets, mutable sources, hardcoded hosts or custom supervisor;
-- disposable tests and a recovery story for persistent data.
+The app repository tests its module and package with `nix flake check`. The
+registry checks catalog metadata and evaluates an enabled app. After an app
+release, update its pinned registry input and lock file, then update the
+private fleet's pinned registry revision. Evaluate and deploy that immutable
+fleet revision; a source push alone is not deployment evidence.

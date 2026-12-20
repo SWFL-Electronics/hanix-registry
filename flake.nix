@@ -1,103 +1,91 @@
 {
-  description = "Pinned HaNix application registry fixtures";
+  description = "Pinned catalog of independent HaNix application flakes";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
-  inputs.portal.url = "github:MossTeK-LLC/hanix-portal/5fadd71";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
+    hanix.url = "github:SWFL-Electronics/hanix/main";
+    hanix.inputs.nixpkgs.follows = "nixpkgs";
+    portal.url = "github:SWFL-Electronics/hanix-portal/main";
+    portal.inputs.nixpkgs.follows = "nixpkgs";
+  };
 
-  outputs = { self, nixpkgs, portal, ... }:
+  outputs = { self, nixpkgs, hanix, portal, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
-      exampleApp = {
-        schemaVersion = 1;
-        appId = "example.app";
-        title = "HaNix example service";
-        description = "A minimal reference application for registry integration.";
-        upstreamVersion = "1.0.0";
-        flakeRevision = "fixture-1";
-        instanceId = "example";
-        contractVersion = 1;
-        systems = systems;
-        capabilities = { web = false; sso = false; storage = false; };
-        module = ./modules/example.nix;
+      catalog = {
+        hanix-portal = portal.hanixApps.hanix-portal;
+      };
+      appIds = map (app: app.appId) (builtins.attrValues catalog);
+      validApp = name: app:
+        builtins.match "[a-z][a-z0-9-]*" name != null
+        && app.schemaVersion == 1
+        && app.instanceId == name
+        && app.appId != ""
+        && app.version != ""
+        && app.module != null
+        && app.package != null
+        && app.mainUnit != ""
+        && builtins.elem app.mainUnit app.units
+        && app.systems != [ ];
+      catalogValid = builtins.all (entry: validApp entry.name entry.value)
+        (builtins.attrValues (builtins.mapAttrs (name: value: { inherit name value; }) catalog))
+        && builtins.length appIds == builtins.length (nixpkgs.lib.unique appIds);
+      moduleFor = app: { ... }: {
+        services.hanix.hanixapp.${app.instanceId} = {
+          inherit (app) units mainUnit port readiness startupTimeout shutdownTimeout resources dependencies storage;
+          package = app.package;
+          capabilities = {
+            sso = app.capabilities.sso;
+            storage = app.capabilities.storage;
+          };
+        };
       };
     in {
-      registryVersion = 1;
-      hanixContract = {
-        schemaVersion = 1;
-        supportedSystems = systems;
-      };
-      nixosModules.default = ./modules/example.nix;
-      nixosModules.nfsProvider = ./modules/nfs.nix;
-      nixosModules.postgresql = ./modules/postgresql.nix;
-      nixosModules.ingress = ./modules/ingress.nix;
-      nixosModules.portal = { pkgs, ... }: {
-        imports = [ portal.nixosModules.default ];
-        services.hanixPortal.package = portal.packages.${pkgs.system}.default;
-        services.hanixPortal.registryApps = builtins.toJSON [ {
-          name = "HaNix Portal";
-          description = "Authenticated live view of the HaNix cluster.";
-          url = "https://hanix.mossmsp.com/health";
-          mode = "embedded";
-          source = "hanix-registry";
-          icon = "network";
-          monitor = true;
-        } ];
-      };
-      hanixApps.example = exampleApp;
-      hanixApps.nfsProvider = {
-        schemaVersion = 1;
-        appId = "hanix.nfs-provider";
-        title = "HaNix NFS provider";
-        description = "Native NFSv4 provider backed by an administrator-declared dataset.";
-        upstreamVersion = "1.0.0";
-        flakeRevision = "fixture-1";
-        instanceId = "nfs-provider";
-        contractVersion = 1;
-        systems = systems;
-        capabilities = { web = false; sso = false; storage = true; };
-        module = ./modules/nfs.nix;
-      };
-      hanixApps.portal = {
-        schemaVersion = 1;
-        appId = "hanix.portal";
-        title = "HaNix Portal";
-        description = "Authenticated live view of the HaNix cluster.";
-        upstreamVersion = "0.1.0";
-      flakeRevision = "5fadd71";
-        instanceId = "hanix-portal";
-        contractVersion = 1;
-        systems = [ "x86_64-linux" ];
-        capabilities = { web = true; sso = false; storage = false; vip = true; };
-        module = portal.nixosModules.default;
-        package = portal.packages.x86_64-linux.default;
-        lifecycle = "systemd";
-        units = [ "hanix-portal.service" ];
-        mainUnit = "hanix-portal.service";
-        port = 8080;
-        healthPath = "/health";
-        eligibleGroups = [ "slaves" ];
-        resources = { cpuShares = 100; memoryBytes = 134217728; };
-        storage = [ ];
-        dependencies = [ ];
-        readiness = "http";
-      };
+      hanixApps = catalog;
+      nixosModules.default = { config, pkgs, ... }:
+        assert catalogValid;
+        {
+          imports = builtins.concatMap (app: [
+            (hanix.applicationOptions app.instanceId)
+            app.module
+            (moduleFor app)
+          ]) (builtins.attrValues catalog);
+          config.assertions = [
+            {
+              assertion = builtins.all (name: builtins.hasAttr name catalog)
+                (builtins.attrNames (config.services.hanix.hanixapp or { }));
+              message = "HaNix group configuration names an application absent from the pinned registry";
+            }
+          ] ++ map (app: {
+            assertion = builtins.elem pkgs.system app.systems;
+            message = "HaNix app ${app.instanceId} does not support ${pkgs.system}";
+          }) (builtins.attrValues catalog);
+        };
       checks = nixpkgs.lib.genAttrs systems (system:
         let pkgs = import nixpkgs { inherit system; };
         in {
-          evaluates = pkgs.runCommand "hanix-example-app-evaluates" { } ''
-            test "${toString (builtins.length systems)}" = 2
-            test "${toString (builtins.length (builtins.attrNames self.hanixApps))}" = 3
-            test "${toString exampleApp.contractVersion}" = 1
-            test "${toString (nixpkgs.lib.length (nixpkgs.lib.unique exampleApp.systems))}" = 2
-            test -n "${exampleApp.title}"
-            test -n "${exampleApp.flakeRevision}"
-            test -e ${./modules/example.nix}
+          catalog = pkgs.runCommand "hanix-registry-catalog" { } ''
+            test "${toString (builtins.length (builtins.attrNames catalog))}" = 1
+            test "${toString catalog.hanix-portal.schemaVersion}" = 1
+            test "${catalog.hanix-portal.instanceId}" = hanix-portal
+            test -e ${catalog.hanix-portal.module}
+            test -e ${catalog.hanix-portal.package}
             touch $out
           '';
-          vm = pkgs.nixosTest (import ./tests/example.nix { inherit pkgs; });
-          nfsVm = pkgs.nixosTest (import ./tests/nfs.nix { inherit pkgs; registry = self; });
-          postgresqlVm = pkgs.nixosTest (import ./tests/postgresql.nix { inherit pkgs; registry = self; });
-          ingressVm = pkgs.nixosTest (import ./tests/ingress.nix { inherit pkgs; registry = self; });
+          application = pkgs.runCommand "hanix-registry-application-contract" { } ''
+            test -n "${toString ((nixpkgs.lib.nixosSystem {
+              inherit system;
+              modules = [ self.nixosModules.default {
+                services.hanix.hanixapp.hanix-portal = {
+                  enabled = true;
+                  tokenFile = /dev/null;
+                  web.enable = true;
+                  web.domain = "portal.test";
+                };
+              } ];
+            }).config.services.hanix.hanixapp.hanix-portal.port)}"
+            touch $out
+          '';
         });
     };
 }

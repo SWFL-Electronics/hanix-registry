@@ -9,14 +9,17 @@
     portal.inputs.nixpkgs.follows = "nixpkgs";
     resume.url = "github:SWFL-Electronics/hanix-resume/main";
     resume.inputs.nixpkgs.follows = "nixpkgs";
+    outline.url = "github:SWFL-Electronics/hanix-outline/main";
+    outline.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, resume, ... }:
+  outputs = { self, nixpkgs, hanix, portal, resume, outline, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
         hanix-portal = portal.hanixApps.hanix-portal;
         resume = resume.hanixApps.resume;
+        outline = outline.hanixApps.outline;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
       validApp = name: app:

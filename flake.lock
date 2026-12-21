@@ -37,6 +37,27 @@
         "type": "github"
       }
     },
+    "outline": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797886572,
+        "narHash": "sha256-q5WnYPVtY2xWIGTBvE/zRqc6zEcruUX7usazqngY9nA=",
+        "owner": "SWFL-Electronics",
+        "repo": "hanix-outline",
+        "rev": "40b84cad2539c180022d9bac55f0889fb51524a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SWFL-Electronics",
+        "ref": "main",
+        "repo": "hanix-outline",
+        "type": "github"
+      }
+    },
     "portal": {
       "inputs": {
         "nixpkgs": [
@@ -83,6 +104,7 @@
       "inputs": {
         "hanix": "hanix",
         "nixpkgs": "nixpkgs",
+        "outline": "outline",
         "portal": "portal",
         "resume": "resume"
       }

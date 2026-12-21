@@ -1,26 +1,5 @@
 {
   "nodes": {
-    "acceptance": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797823464,
-        "narHash": "sha256-RKDXS3gIPfBRpYMhHsSVgLRpJYDuc4VIY6QC1Zo1/Tk=",
-        "owner": "SWFL-Electronics",
-        "repo": "hanix-app-acceptance",
-        "rev": "8f1d092f27fffe516586a5689ed84e224e87b872",
-        "type": "github"
-      },
-      "original": {
-        "owner": "SWFL-Electronics",
-        "ref": "main",
-        "repo": "hanix-app-acceptance",
-        "type": "github"
-      }
-    },
     "hanix": {
       "inputs": {
         "nixpkgs": [
@@ -81,7 +60,6 @@
     },
     "root": {
       "inputs": {
-        "acceptance": "acceptance",
         "hanix": "hanix",
         "nixpkgs": "nixpkgs",
         "portal": "portal"

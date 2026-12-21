@@ -7,15 +7,12 @@
     hanix.inputs.nixpkgs.follows = "nixpkgs";
     portal.url = "github:SWFL-Electronics/hanix-portal/main";
     portal.inputs.nixpkgs.follows = "nixpkgs";
-    acceptance.url = "github:SWFL-Electronics/hanix-app-acceptance/main";
-    acceptance.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, acceptance, ... }:
+  outputs = { self, nixpkgs, hanix, portal, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
-        hanix-acceptance = acceptance.hanixApps.hanix-acceptance;
         hanix-portal = portal.hanixApps.hanix-portal;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);

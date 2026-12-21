@@ -26,6 +26,10 @@
         && app.package != null
         && app.mainUnit != ""
         && builtins.elem app.mainUnit app.units
+        && (app.readiness != "http" || (
+          builtins.isString app.readinessPath
+          && builtins.substring 0 1 app.readinessPath == "/"
+        ))
         && app.systems != [ ];
       catalogValid = builtins.all (entry: validApp entry.name entry.value)
         (builtins.attrValues (builtins.mapAttrs (name: value: { inherit name value; }) catalog))

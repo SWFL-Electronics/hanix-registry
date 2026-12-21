@@ -37,7 +37,7 @@
             inherit (app) instanceId appId version;
             package = toString app.package;
             appType = settings.appType;
-            inherit (settings) units mainUnit port readiness startupTimeout shutdownTimeout;
+            inherit (settings) units mainUnit port readiness readinessPath startupTimeout shutdownTimeout;
             resources = settings.resources;
             dependencies = settings.dependencies;
             storage = settings.storage;
@@ -60,6 +60,7 @@
                   mainUnit
                   port
                   readiness
+                  readinessPath
                   startupTimeout
                   shutdownTimeout
                   resources
@@ -105,25 +106,24 @@
         let pkgs = import nixpkgs { inherit system; };
         in {
           catalog = pkgs.runCommand "hanix-registry-catalog" { } ''
-            test "${toString (builtins.length (builtins.attrNames catalog))}" = 1
-            test "${toString catalog.hanix-portal.schemaVersion}" = 1
-            test "${catalog.hanix-portal.instanceId}" = hanix-portal
-            test -e ${catalog.hanix-portal.module}
-            test -e ${catalog.hanix-portal.package}
+            test "${toString (builtins.length (builtins.attrNames catalog))}" -ge 1
+            ${nixpkgs.lib.concatMapStringsSep "\n" (name: ''
+              test "${toString catalog.${name}.schemaVersion}" -ge 1
+              test "${catalog.${name}.instanceId}" = ${name}
+              test -e ${catalog.${name}.module}
+              test -e ${catalog.${name}.package}
+            '') (builtins.attrNames catalog)}
             touch $out
           '';
           application = pkgs.runCommand "hanix-registry-application-contract" { } ''
-            test -n "${toString ((nixpkgs.lib.nixosSystem {
-              inherit system;
-              modules = [ self.nixosModules.default {
-                services.hanix.hanixapp.hanix-portal = {
-                  enabled = true;
-                  tokenFile = /dev/null;
-                  web.enable = true;
-                  web.domain = "portal.test";
-                };
-              } ];
-            }).config.services.hanix.hanixapp.hanix-portal.port)}"
+            ${nixpkgs.lib.concatMapStringsSep "\n" (name: ''
+              test -n "${toString ((nixpkgs.lib.nixosSystem {
+                inherit system;
+                modules = [ self.nixosModules.default {
+                  services.hanix.hanixapp.${name}.enabled = true;
+                } ];
+              }).config.services.hanix.hanixapp.${name}.units)}"
+            '') (builtins.attrNames catalog)}
             touch $out
           '';
           unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''

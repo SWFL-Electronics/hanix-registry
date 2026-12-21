@@ -79,6 +79,27 @@
         "type": "github"
       }
     },
+    "postgresql": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797890257,
+        "narHash": "sha256-AkKiB+qVwD8aCHum5INVm8ApbDNuW81grKC5jRoA7Sg=",
+        "owner": "SWFL-Electronics",
+        "repo": "hanix-postgresql",
+        "rev": "8f4b78f59bea1b36729ea0c944bfe57ecab8eb6d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SWFL-Electronics",
+        "ref": "main",
+        "repo": "hanix-postgresql",
+        "type": "github"
+      }
+    },
     "resume": {
       "inputs": {
         "nixpkgs": [
@@ -106,6 +127,7 @@
         "nixpkgs": "nixpkgs",
         "outline": "outline",
         "portal": "portal",
+        "postgresql": "postgresql",
         "resume": "resume"
       }
     }

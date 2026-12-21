@@ -28,11 +28,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797821798,
-        "narHash": "sha256-B7kU3X2miOIvqdmP3sqR69sISP+DvPwxiaO5I2+ggw0=",
+        "lastModified": 1797822254,
+        "narHash": "sha256-slEPoRdRFov9xBuZW1HcxumVYMHSipa2IzajHtteIpI=",
         "owner": "SWFL-Electronics",
         "repo": "hanix",
-        "rev": "c26e862492028dba015d60724a27d725ef661d7b",
+        "rev": "f362b595b76c5de2e35692d488bbfa9119748eea",
         "type": "github"
       },
       "original": {

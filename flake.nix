@@ -62,6 +62,16 @@
         in spec // {
           specDigest = builtins.hashString "sha256" (builtins.toJSON spec);
         };
+      outlineSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.outline = {
+            enabled = true;
+            storage = [ "/srv/hanix/apps/outline" ];
+          };
+        } ];
+      };
       moduleFor = app: { config, lib, ... }:
         let settings = config.services.hanix.hanixapp.${app.instanceId};
         in {
@@ -137,6 +147,14 @@
                 } ];
               }).config.services.hanix.hanixapp.${name}.units)}"
             '') (builtins.attrNames catalog)}
+            test "${toString (builtins.elem "redis-outline.service" outlineSystem.config.services.hanix.hanixapp.outline.units)}" = 1
+            test "${toString (builtins.length outlineSystem.config.systemd.services.redis-outline.wantedBy)}" = 0
+            test "${toString (builtins.elem "redis-outline.service" outlineSystem.config.systemd.services.outline.requires)}" = 1
+            test "${toString outlineSystem.config.services.redis.servers.outline.appendOnly}" = 1
+            test "${outlineSystem.config.services.redis.servers.outline.bind}" = 127.0.0.1
+            test "${outlineSystem.config.services.redis.servers.outline.settings.dir}" = /srv/hanix/apps/outline/redis
+            test "${toString (builtins.elem outlineSystem.config.services.hanix.hanixapp.outline.dataPath outlineSystem.config.services.hanix.hanixapp.outline.storage)}" = 1
+            test -n "${toString outlineSystem.config.services.hanix.hanixapp.outline.package}"
             touch $out
           '';
           unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''

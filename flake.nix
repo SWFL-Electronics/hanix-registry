@@ -13,9 +13,11 @@
     outline.inputs.nixpkgs.follows = "nixpkgs";
     postgresql.url = "github:SWFL-Electronics/hanix-postgresql/main";
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
+    forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
+    forgejo.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, ... }:
+  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
@@ -23,6 +25,7 @@
         resume = resume.hanixApps.resume;
         outline = outline.hanixApps.outline;
         postgresql = postgresql.hanixApps.postgresql;
+        forgejo = forgejo.hanixApps.forgejo;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
       validApp = name: app:
@@ -69,6 +72,19 @@
           services.hanix.hanixapp.outline = {
             enabled = true;
             storage = [ "/srv/hanix/apps/outline" ];
+          };
+        } ];
+      };
+      forgejoSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.forgejo = {
+            enabled = true;
+            databaseHost = "192.0.2.10";
+            databasePasswordFile = "/run/secrets/forgejo-postgresql";
+            storage = [ "/srv/hanix/apps/forgejo" ];
+            web = { enable = true; domain = "git.example.com"; serveVip = true; };
           };
         } ];
       };
@@ -155,6 +171,16 @@
             test "${outlineSystem.config.services.redis.servers.outline.settings.dir}" = /srv/hanix/apps/outline/redis
             test "${toString (builtins.elem outlineSystem.config.services.hanix.hanixapp.outline.dataPath outlineSystem.config.services.hanix.hanixapp.outline.storage)}" = 1
             test -n "${toString outlineSystem.config.services.hanix.hanixapp.outline.package}"
+            test "${forgejoSystem.config.services.hanix.hanixapp.forgejo.package.version}" = 17.0.3
+            test "${toString (builtins.elem "forgejo.service" forgejoSystem.config.services.hanix.hanixapp.forgejo.units)}" = 1
+            test "${toString (builtins.elem "forgejo-secrets.service" forgejoSystem.config.services.hanix.hanixapp.forgejo.units)}" = 1
+            test "${toString (builtins.length forgejoSystem.config.systemd.services.forgejo.wantedBy)}" = 0
+            test "${toString (builtins.length forgejoSystem.config.systemd.services.forgejo-secrets.wantedBy)}" = 0
+            test "${toString (builtins.elem "forgejo-secrets.service" forgejoSystem.config.systemd.services.forgejo.requires)}" = 1
+            test "${forgejoSystem.config.services.forgejo.database.type}" = postgres
+            test "${toString forgejoSystem.config.services.forgejo.database.createDatabase}" = 0
+            test "${forgejoSystem.config.services.forgejo.database.host}" = 192.0.2.10
+            test "${forgejoSystem.config.services.forgejo.stateDir}" = /srv/hanix/apps/forgejo
             touch $out
           '';
           unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''

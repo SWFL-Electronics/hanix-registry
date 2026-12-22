@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "forgejo": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797904631,
+        "narHash": "sha256-Kbt8Bd+6NsB0g9FY6j4pyfK4jDmf3UDTrDlGCh7GgmQ=",
+        "owner": "SWFL-Electronics",
+        "repo": "hanix-forgejo",
+        "rev": "c076ed3010f75f2cca25cacc9b2d77d7c988778b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SWFL-Electronics",
+        "ref": "main",
+        "repo": "hanix-forgejo",
+        "type": "github"
+      }
+    },
     "hanix": {
       "inputs": {
         "nixpkgs": [
@@ -123,6 +144,7 @@
     },
     "root": {
       "inputs": {
+        "forgejo": "forgejo",
         "hanix": "hanix",
         "nixpkgs": "nixpkgs",
         "outline": "outline",

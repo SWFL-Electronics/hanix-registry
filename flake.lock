@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797906232,
-        "narHash": "sha256-TiWJhZfZIUvBFzTkGQAanoVqkIGe1nHzfTD7+LxwnaE=",
+        "lastModified": 1797906833,
+        "narHash": "sha256-qgBGumjnm4tW+GwsKesc/510mAnp7tW4adTAxrWdXbY=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-authentik",
-        "rev": "8809cb946f0c7bc33acd646cc25b6e63aaca853b",
+        "rev": "9a82ccc135c27458108ced180fe5141a906c0c8b",
         "type": "github"
       },
       "original": {

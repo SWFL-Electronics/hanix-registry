@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797906054,
-        "narHash": "sha256-LCacPWYE4g4BlkznVdzgpqFwQoL52G2ZcRMxHvWBHxc=",
+        "lastModified": 1797906232,
+        "narHash": "sha256-TiWJhZfZIUvBFzTkGQAanoVqkIGe1nHzfTD7+LxwnaE=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-authentik",
-        "rev": "77f8b540e0f7de12c39105a45f3afb28bc342bfb",
+        "rev": "8809cb946f0c7bc33acd646cc25b6e63aaca853b",
         "type": "github"
       },
       "original": {
@@ -61,17 +61,17 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1782089846,
+        "narHash": "sha256-IxHz+1EKYgWObFLkFTTqi5VzSAbygIg3X9XFMZ7vqSM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "3f27227787106a335d5c3b21852ac12861963cd1",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-unstable",
         "repo": "nixpkgs",
+        "rev": "3f27227787106a335d5c3b21852ac12861963cd1",
         "type": "github"
       }
     },

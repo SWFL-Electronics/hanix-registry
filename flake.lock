@@ -2,9 +2,7 @@
   "nodes": {
     "forgejo": {
       "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
+        "nixpkgs": "nixpkgs"
       },
       "locked": {
         "lastModified": 1797904631,
@@ -44,6 +42,22 @@
     },
     "nixpkgs": {
       "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
         "lastModified": 1751274312,
         "narHash": "sha256-/bVBlRpECLVzjV19t5KMdMFWSwKLtb5RyXdjz3LJT+g=",
         "owner": "NixOS",
@@ -54,6 +68,22 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-24.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -146,11 +176,31 @@
       "inputs": {
         "forgejo": "forgejo",
         "hanix": "hanix",
-        "nixpkgs": "nixpkgs",
+        "nixpkgs": "nixpkgs_2",
         "outline": "outline",
         "portal": "portal",
         "postgresql": "postgresql",
-        "resume": "resume"
+        "resume": "resume",
+        "vaultwarden": "vaultwarden"
+      }
+    },
+    "vaultwarden": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1797905281,
+        "narHash": "sha256-O7eEGgWNlnvdUUE0/yC0e0ciDIQ2L6/ennq01Vdq6ds=",
+        "owner": "SWFL-Electronics",
+        "repo": "hanix-vaultwarden",
+        "rev": "14e5537c8e4d12f4b71a956a7017d169304336fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SWFL-Electronics",
+        "ref": "main",
+        "repo": "hanix-vaultwarden",
+        "type": "github"
       }
     }
   },

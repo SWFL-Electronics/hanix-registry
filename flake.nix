@@ -14,10 +14,10 @@
     postgresql.url = "github:SWFL-Electronics/hanix-postgresql/main";
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
     forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
-    forgejo.inputs.nixpkgs.follows = "nixpkgs";
+    vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, ... }:
+  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
@@ -26,6 +26,7 @@
         outline = outline.hanixApps.outline;
         postgresql = postgresql.hanixApps.postgresql;
         forgejo = forgejo.hanixApps.forgejo;
+        vaultwarden = vaultwarden.hanixApps.vaultwarden;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
       validApp = name: app:
@@ -85,6 +86,17 @@
             databasePasswordFile = "/run/secrets/forgejo-postgresql";
             storage = [ "/srv/hanix/apps/forgejo" ];
             web = { enable = true; domain = "git.example.com"; serveVip = true; };
+          };
+        } ];
+      };
+      vaultwardenSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.vaultwarden = {
+            enabled = true;
+            storage = [ "/srv/hanix/apps/vaultwarden" ];
+            web = { enable = true; domain = "vault.example.com"; serveVip = true; };
           };
         } ];
       };
@@ -181,6 +193,14 @@
             test "${toString forgejoSystem.config.services.forgejo.database.createDatabase}" = 0
             test "${forgejoSystem.config.services.forgejo.database.host}" = 192.0.2.10
             test "${forgejoSystem.config.services.forgejo.stateDir}" = /srv/hanix/apps/forgejo
+            test "${vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.package.version}" = 1.37.5
+            test "${toString (builtins.elem "vaultwarden.service" vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.units)}" = 1
+            test "${toString vaultwardenSystem.config.services.vaultwarden.dbBackend}" = sqlite
+            test "${vaultwardenSystem.config.services.vaultwarden.config.DATA_FOLDER}" = /srv/hanix/apps/vaultwarden
+            test "${toString vaultwardenSystem.config.services.vaultwarden.config.SIGNUPS_ALLOWED}" = 0
+            test "${toString vaultwardenSystem.config.services.vaultwarden.config.INVITATIONS_ALLOWED}" = 0
+            test "${toString vaultwardenSystem.config.services.vaultwarden.config.WEBSOCKET_ENABLED}" = 1
+            test "${toString (builtins.length vaultwardenSystem.config.systemd.services.vaultwarden.wantedBy)}" = 0
             touch $out
           '';
           unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''

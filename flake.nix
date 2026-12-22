@@ -15,9 +15,10 @@
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
     forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
     vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
+    authentik.url = "github:SWFL-Electronics/hanix-authentik/main";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, ... }:
+  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
@@ -27,6 +28,7 @@
         postgresql = postgresql.hanixApps.postgresql;
         forgejo = forgejo.hanixApps.forgejo;
         vaultwarden = vaultwarden.hanixApps.vaultwarden;
+        authentik = authentik.hanixApps.authentik;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
       validApp = name: app:
@@ -97,6 +99,20 @@
             enabled = true;
             storage = [ "/srv/hanix/apps/vaultwarden" ];
             web = { enable = true; domain = "vault.example.com"; serveVip = true; };
+          };
+        } ];
+      };
+      authentikSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.authentik = {
+            enabled = true;
+            databaseHost = "192.0.2.10";
+            databasePasswordFile = "/run/secrets/authentik-postgresql";
+            secretKeyFile = "/run/secrets/authentik-secret-key";
+            storage = [ "/srv/hanix/apps/authentik" ];
+            web = { enable = true; domain = "auth.example.com"; serveVip = true; };
           };
         } ];
       };
@@ -201,6 +217,15 @@
             test "${toString vaultwardenSystem.config.services.vaultwarden.config.INVITATIONS_ALLOWED}" = 0
             test "${toString vaultwardenSystem.config.services.vaultwarden.config.WEBSOCKET_ENABLED}" = 1
             test "${toString (builtins.length vaultwardenSystem.config.systemd.services.vaultwarden.wantedBy)}" = 0
+            test "${toString (builtins.elem "authentik-server.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
+            test "${toString (builtins.elem "authentik-worker.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
+            test "${toString (builtins.elem "redis-authentik.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
+            test "${authentikSystem.config.services.hanix.hanixapp.authentik.package.version}" = "${authentik.hanixApps.authentik.version}"
+            test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-server.wantedBy)}" = 0
+            test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-worker.wantedBy)}" = 0
+            test "${authentikSystem.config.systemd.services.authentik-server.serviceConfig.ExecStart}" = "${authentik.hanixApps.authentik.package}/bin/authentik server"
+            test "${authentikSystem.config.systemd.services.authentik-env.script}" != ""
+            test "${toString (builtins.elem "/srv/hanix/apps/authentik" authentikSystem.config.services.hanix.hanixapp.authentik.storage)}" = 1
             touch $out
           '';
           unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''

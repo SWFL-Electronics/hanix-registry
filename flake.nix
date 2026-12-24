@@ -15,7 +15,7 @@
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
     forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
     vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
-    authentik.url = "github:SWFL-Electronics/hanix-authentik/main";
+    authentik.url = "github:SWFL-Electronics/hanix-authentik/95a1934";
   };
 
   outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, ... }:
@@ -111,6 +111,8 @@
             databaseHost = "192.0.2.10";
             databasePasswordFile = "/run/secrets/authentik-postgresql";
             secretKeyFile = "/run/secrets/authentik-secret-key";
+            bootstrapEmailFile = "/run/secrets/authentik-bootstrap-email";
+            bootstrapPasswordFile = "/run/secrets/authentik-bootstrap-password";
             storage = [ "/srv/hanix/apps/authentik" ];
             web = { enable = true; domain = "auth.example.com"; serveVip = true; };
           };
@@ -219,11 +221,14 @@
             test "${toString (builtins.length vaultwardenSystem.config.systemd.services.vaultwarden.wantedBy)}" = 0
             test "${toString (builtins.elem "authentik-server.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
             test "${toString (builtins.elem "authentik-worker.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
+            test "${toString (builtins.elem "authentik-bootstrap-env.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
             test "${toString (builtins.elem "redis-authentik.service" authentikSystem.config.services.hanix.hanixapp.authentik.units)}" = 1
             test "${authentikSystem.config.services.hanix.hanixapp.authentik.package.version}" = "${authentik.hanixApps.authentik.version}"
             test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-server.wantedBy)}" = 0
             test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-worker.wantedBy)}" = 0
-            test "${authentikSystem.config.systemd.services.authentik-server.serviceConfig.ExecStart}" = "${authentik.hanixApps.authentik.package}/bin/authentik server"
+            test "${authentikSystem.config.systemd.services.authentik-server.serviceConfig.ExecStart}" = "${authentik.hanixApps.authentik.package}/bin/ak server"
+            test "${authentikSystem.config.systemd.services.authentik-worker.serviceConfig.ExecStart}" = "${authentik.hanixApps.authentik.package}/bin/ak worker"
+            test "${toString (builtins.elem "/run/authentik/bootstrap-environment" authentikSystem.config.systemd.services.authentik-worker.serviceConfig.EnvironmentFile)}" = 1
             test "${authentikSystem.config.systemd.services.authentik-env.script}" != ""
             test "${toString (builtins.elem "/srv/hanix/apps/authentik" authentikSystem.config.services.hanix.hanixapp.authentik.storage)}" = 1
             touch $out

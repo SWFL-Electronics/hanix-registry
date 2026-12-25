@@ -90,6 +90,7 @@
           system.stateVersion = "24.11";
           services.hanix.hanixapp.forgejo = {
             enabled = true;
+            interface = "test0";
             databaseHost = "192.0.2.10";
             databasePasswordFile = "/run/secrets/forgejo-postgresql";
             storage = [ "/srv/hanix/apps/forgejo" ];
@@ -103,6 +104,7 @@
           system.stateVersion = "24.11";
           services.hanix.hanixapp.vaultwarden = {
             enabled = true;
+            interface = "test0";
             storage = [ "/srv/hanix/apps/vaultwarden" ];
             web = { enable = true; domain = "vault.example.com"; serveVip = true; };
           };
@@ -248,6 +250,7 @@
             test -n "${toString outlineSystem.config.services.hanix.hanixapp.outline.package}"
             test "${forgejoSystem.config.services.hanix.hanixapp.forgejo.package.version}" = 17.0.3
             test "${toString (builtins.elem "forgejo.service" forgejoSystem.config.services.hanix.hanixapp.forgejo.units)}" = 1
+            test "${toString (builtins.elem "forgejo-secret-import.service" forgejoSystem.config.services.hanix.hanixapp.forgejo.units)}" = 1
             test "${toString (builtins.elem "forgejo-secrets.service" forgejoSystem.config.services.hanix.hanixapp.forgejo.units)}" = 1
             test "${toString (builtins.length forgejoSystem.config.systemd.services.forgejo.wantedBy)}" = 0
             test "${toString (builtins.length forgejoSystem.config.systemd.services.forgejo-secrets.wantedBy)}" = 0
@@ -256,8 +259,11 @@
             test "${if forgejoSystem.config.services.forgejo.database.createDatabase then "1" else "0"}" = 0
             test "${forgejoSystem.config.services.forgejo.database.host}" = 192.0.2.10
             test "${forgejoSystem.config.services.forgejo.stateDir}" = /srv/hanix/apps/forgejo
+            test "${toString (builtins.elem 3000 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
+            test "${toString (builtins.elem 2222 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
             test "${vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.package.version}" = 1.37.5
             test "${toString (builtins.elem "vaultwarden.service" vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.units)}" = 1
+            test "${toString (builtins.elem 8222 vaultwardenSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
             test "${toString vaultwardenSystem.config.services.vaultwarden.dbBackend}" = sqlite
             test "${vaultwardenSystem.config.services.vaultwarden.config.DATA_FOLDER}" = /srv/hanix/apps/vaultwarden
             test "${if vaultwardenSystem.config.services.vaultwarden.config.SIGNUPS_ALLOWED then "1" else "0"}" = 0

@@ -70,7 +70,9 @@
             capabilities = app.capabilities;
             web = settings.web;
             sso = settings.sso;
-          };
+          } // (if settings.readinessHost == "127.0.0.1" then { } else {
+            readinessHost = settings.readinessHost;
+          });
         in spec // {
           specDigest = builtins.hashString "sha256" (builtins.toJSON spec);
         };
@@ -134,6 +136,7 @@
           system.stateVersion = "24.11";
           services.hanix.hanixapp.postgresql = {
             enabled = true;
+            readinessHost = "192.0.2.10";
             storage = [ "/srv/hanix/apps/postgresql" ];
           };
         } ];
@@ -183,6 +186,7 @@
                   dependencies
                   storage
                   ;
+                readinessHost = lib.mkDefault (app.readinessHost or "127.0.0.1");
                 port = lib.mkDefault app.port;
                 package = app.package;
                 capabilities = {
@@ -298,6 +302,7 @@
             test "${toString (builtins.elem "/srv/hanix/apps/authentik" authentikSystem.config.services.hanix.hanixapp.authentik.storage)}" = 1
             test "${toString (builtins.length postgresqlSystem.config.systemd.services.postgresql.wantedBy)}" = 0
             test "${toString (builtins.length postgresqlSystem.config.systemd.targets.postgresql.wantedBy)}" = 0
+            test "${postgresqlSystem.config.services.hanix.hanixapp.postgresql.readinessHost}" = 192.0.2.10
             test "${toString (builtins.length portalSystem.config.systemd.services.hanix-portal.wantedBy)}" = 0
             test "${toString (portalSystem.config.users.users.hanix-portal.uid == 992)}" = 1
             test "${toString (portalSystem.config.users.groups.hanix-portal.gid == 992)}" = 1

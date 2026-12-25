@@ -244,7 +244,7 @@
             test "${toString (builtins.length outlineSystem.config.systemd.services.redis-outline.wantedBy)}" = 0
             test "${toString (builtins.length outlineSystem.config.systemd.services.outline.wantedBy)}" = 0
             test "${toString (builtins.elem "redis-outline.service" outlineSystem.config.systemd.services.outline.requires)}" = 1
-            test "${toString (builtins.elem "/srv/hanix/apps/outline/redis" outlineSystem.config.systemd.services.redis-outline.serviceConfig.RequiresMountsFor)}" = 1
+            test "${toString (builtins.elem "/srv/hanix/apps/outline/redis" outlineSystem.config.systemd.services.redis-outline.unitConfig.RequiresMountsFor)}" = 1
             test "${if outlineSystem.config.systemd.services.redis-outline.serviceConfig.PrivateUsers then "1" else "0"}" = 0
             test "${toString outlineSystem.config.services.redis.servers.outline.appendOnly}" = 1
             test "${outlineSystem.config.services.redis.servers.outline.bind}" = 127.0.0.1

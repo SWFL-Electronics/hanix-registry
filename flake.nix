@@ -244,6 +244,8 @@
             test "${toString (builtins.length outlineSystem.config.systemd.services.redis-outline.wantedBy)}" = 0
             test "${toString (builtins.length outlineSystem.config.systemd.services.outline.wantedBy)}" = 0
             test "${toString (builtins.elem "redis-outline.service" outlineSystem.config.systemd.services.outline.requires)}" = 1
+            test "${toString (builtins.elem "/srv/hanix/apps/outline/redis" outlineSystem.config.systemd.services.redis-outline.serviceConfig.RequiresMountsFor)}" = 1
+            test "${if outlineSystem.config.systemd.services.redis-outline.serviceConfig.PrivateUsers then "1" else "0"}" = 0
             test "${toString outlineSystem.config.services.redis.servers.outline.appendOnly}" = 1
             test "${outlineSystem.config.services.redis.servers.outline.bind}" = 127.0.0.1
             test "${outlineSystem.config.services.redis.servers.outline.settings.dir}" = /srv/hanix/apps/outline/redis
@@ -262,9 +264,11 @@
             test "${toString (builtins.elem 3100 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
             test "${toString (builtins.elem 2222 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
             test "${toString forgejoSystem.config.services.forgejo.settings.server.HTTP_PORT}" = 3100
+            test "${if forgejoSystem.config.systemd.services.forgejo.serviceConfig.PrivateUsers then "1" else "0"}" = 0
             test "${vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.package.version}" = 1.37.5
             test "${toString (builtins.elem "vaultwarden.service" vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.units)}" = 1
             test "${toString (builtins.elem 8222 vaultwardenSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
+            test "${if vaultwardenSystem.config.systemd.services.vaultwarden.serviceConfig.PrivateUsers then "1" else "0"}" = 0
             test "${toString vaultwardenSystem.config.services.vaultwarden.dbBackend}" = sqlite
             test "${vaultwardenSystem.config.services.vaultwarden.config.DATA_FOLDER}" = /srv/hanix/apps/vaultwarden
             test "${if vaultwardenSystem.config.services.vaultwarden.config.SIGNUPS_ALLOWED then "1" else "0"}" = 0

@@ -257,6 +257,8 @@
             test "${toString (builtins.length forgejoSystem.config.systemd.services.forgejo.wantedBy)}" = 0
             test "${toString (builtins.length forgejoSystem.config.systemd.services.forgejo-secrets.wantedBy)}" = 0
             test "${toString (builtins.elem "forgejo-secrets.service" forgejoSystem.config.systemd.services.forgejo.requires)}" = 1
+            test "${if builtins.elem "sops-install-secrets.service" forgejoSystem.config.systemd.services.forgejo.requires then "1" else "0"}" = 0
+            test "${if builtins.elem "sops-install-secrets.service" forgejoSystem.config.systemd.services.forgejo-secrets.requires then "1" else "0"}" = 0
             test "${forgejoSystem.config.services.forgejo.database.type}" = postgres
             test "${if forgejoSystem.config.services.forgejo.database.createDatabase then "1" else "0"}" = 0
             test "${forgejoSystem.config.services.forgejo.database.host}" = 192.0.2.10

@@ -15,7 +15,7 @@
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
     forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
     vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
-    authentik.url = "github:SWFL-Electronics/hanix-authentik/900c93c";
+    authentik.url = "github:SWFL-Electronics/hanix-authentik/82da005";
     cloudflared.url = "github:SWFL-Electronics/hanix-cloudflared/main";
     cloudflared.inputs.nixpkgs.follows = "nixpkgs";
     pxe.url = "github:SWFL-Electronics/hanix-pxe/main";

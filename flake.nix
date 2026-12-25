@@ -90,6 +90,7 @@
           system.stateVersion = "24.11";
           services.hanix.hanixapp.forgejo = {
             enabled = true;
+            port = 3100;
             interface = "test0";
             databaseHost = "192.0.2.10";
             databasePasswordFile = "/run/secrets/forgejo-postgresql";
@@ -173,7 +174,6 @@
                 inherit (app)
                   units
                   mainUnit
-                  port
                   readiness
                   readinessPath
                   startupTimeout
@@ -182,6 +182,7 @@
                   dependencies
                   storage
                   ;
+                port = lib.mkDefault app.port;
                 package = app.package;
                 capabilities = {
                   sso = app.capabilities.sso;
@@ -258,8 +259,9 @@
             test "${if forgejoSystem.config.services.forgejo.database.createDatabase then "1" else "0"}" = 0
             test "${forgejoSystem.config.services.forgejo.database.host}" = 192.0.2.10
             test "${forgejoSystem.config.services.forgejo.stateDir}" = /srv/hanix/apps/forgejo
-            test "${toString (builtins.elem 3000 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
+            test "${toString (builtins.elem 3100 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
             test "${toString (builtins.elem 2222 forgejoSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1
+            test "${toString forgejoSystem.config.services.forgejo.settings.server.HTTP_PORT}" = 3100
             test "${vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.package.version}" = 1.37.5
             test "${toString (builtins.elem "vaultwarden.service" vaultwardenSystem.config.services.hanix.hanixapp.vaultwarden.units)}" = 1
             test "${toString (builtins.elem 8222 vaultwardenSystem.config.networking.firewall.interfaces.test0.allowedTCPPorts)}" = 1

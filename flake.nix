@@ -16,9 +16,13 @@
     forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
     vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
     authentik.url = "github:SWFL-Electronics/hanix-authentik/56f2d53";
+    cloudflared.url = "github:SWFL-Electronics/hanix-cloudflared/main";
+    cloudflared.inputs.nixpkgs.follows = "nixpkgs";
+    pxe.url = "github:SWFL-Electronics/hanix-pxe/main";
+    pxe.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, ... }:
+  outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, cloudflared, pxe, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       catalog = {
@@ -29,6 +33,8 @@
         forgejo = forgejo.hanixApps.forgejo;
         vaultwarden = vaultwarden.hanixApps.vaultwarden;
         authentik = authentik.hanixApps.authentik;
+        cloudflared = cloudflared.hanixApps.cloudflared;
+        pxe = pxe.hanixApps.pxe;
       };
       appIds = map (app: app.appId) (builtins.attrValues catalog);
       validApp = name: app:
@@ -118,6 +124,44 @@
           };
         } ];
       };
+      postgresqlSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.postgresql = {
+            enabled = true;
+            storage = [ "/srv/hanix/apps/postgresql" ];
+          };
+        } ];
+      };
+      portalSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.hanix-portal.enabled = true;
+        } ];
+      };
+      resumeSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.resume.enabled = true;
+        } ];
+      };
+      cloudflaredSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.cloudflared.enabled = true;
+        } ];
+      };
+      pxeSystem = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ self.nixosModules.default {
+          system.stateVersion = "24.11";
+          services.hanix.hanixapp.pxe.enabled = true;
+        } ];
+      };
       moduleFor = app: { config, lib, ... }:
         let settings = config.services.hanix.hanixapp.${app.instanceId};
         in {
@@ -195,6 +239,7 @@
             '') (builtins.attrNames catalog)}
             test "${toString (builtins.elem "redis-outline.service" outlineSystem.config.services.hanix.hanixapp.outline.units)}" = 1
             test "${toString (builtins.length outlineSystem.config.systemd.services.redis-outline.wantedBy)}" = 0
+            test "${toString (builtins.length outlineSystem.config.systemd.services.outline.wantedBy)}" = 0
             test "${toString (builtins.elem "redis-outline.service" outlineSystem.config.systemd.services.outline.requires)}" = 1
             test "${toString outlineSystem.config.services.redis.servers.outline.appendOnly}" = 1
             test "${outlineSystem.config.services.redis.servers.outline.bind}" = 127.0.0.1
@@ -226,11 +271,31 @@
             test "${authentikSystem.config.services.hanix.hanixapp.authentik.package.version}" = "${authentik.hanixApps.authentik.version}"
             test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-server.wantedBy)}" = 0
             test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-worker.wantedBy)}" = 0
+            test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-env.wantedBy)}" = 0
+            test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-migrate.wantedBy)}" = 0
+            test "${toString (builtins.length authentikSystem.config.systemd.services.authentik-bootstrap-env.wantedBy)}" = 0
+            test "${toString (builtins.length authentikSystem.config.systemd.services.redis-authentik.wantedBy)}" = 0
             test "${authentikSystem.config.systemd.services.authentik-server.serviceConfig.ExecStart}" = "${authentik.hanixApps.authentik.package}/bin/ak server"
             test "${authentikSystem.config.systemd.services.authentik-worker.serviceConfig.ExecStart}" = "${authentik.hanixApps.authentik.package}/bin/ak worker"
             test "${toString (builtins.elem "/run/authentik/bootstrap-environment" authentikSystem.config.systemd.services.authentik-worker.serviceConfig.EnvironmentFile)}" = 1
-            test "${authentikSystem.config.systemd.services.authentik-env.script}" != ""
+            test "${toString (authentikSystem.config.systemd.services.authentik-env.script != "")}" = 1
             test "${toString (builtins.elem "/srv/hanix/apps/authentik" authentikSystem.config.services.hanix.hanixapp.authentik.storage)}" = 1
+            test "${toString (builtins.length postgresqlSystem.config.systemd.services.postgresql.wantedBy)}" = 0
+            test "${toString (builtins.length postgresqlSystem.config.systemd.targets.postgresql.wantedBy)}" = 0
+            test "${toString (builtins.length portalSystem.config.systemd.services.hanix-portal.wantedBy)}" = 0
+            test "${toString (portalSystem.config.users.users.hanix-portal.uid == 992)}" = 1
+            test "${toString (portalSystem.config.users.groups.hanix-portal.gid == 992)}" = 1
+            test "${toString (builtins.length resumeSystem.config.systemd.services.resume.wantedBy)}" = 0
+            test "${toString (builtins.length cloudflaredSystem.config.systemd.services.cloudflared.wantedBy)}" = 0
+            test "${toString (builtins.elem "tunnel-token:/run/secrets/cloudflare-tunnel-token" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.LoadCredential)}" = 1
+            test "${if builtins.match ".*--token-file.*tunnel-token.*" cloudflaredSystem.config.systemd.services.cloudflared.serviceConfig.ExecStart != null then "1" else "0"}" = 1
+            test "${toString (builtins.length pxeSystem.config.systemd.services.hanix-pxe.wantedBy)}" = 0
+            test "${toString (builtins.length pxeSystem.config.systemd.services.dnsmasq.wantedBy)}" = 0
+            test "${toString (builtins.elem "dnsmasq.service" pxeSystem.config.services.hanix.hanixapp.pxe.units)}" = 1
+            test "${toString pxeSystem.config.services.dnsmasq.enable}" = 1
+            test "${if pxeSystem.config.services.hanix.hanixapp.pxe.dhcpEnable then "1" else "0"}" = 0
+            test -e ${pxeSystem.config.environment.etc."hanix/pxe/tftp".source}/ipxe.efi
+            test -e ${pxeSystem.config.environment.etc."hanix/pxe/tftp".source}/undionly.kpxe
             touch $out
           '';
           unknownRejected = pkgs.runCommand "hanix-registry-rejects-unknown-application" { } ''

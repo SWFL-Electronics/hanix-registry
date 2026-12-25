@@ -80,6 +80,7 @@
           system.stateVersion = "24.11";
           services.hanix.hanixapp.outline = {
             enabled = true;
+            databaseHost = "192.0.2.10";
             storage = [ "/srv/hanix/apps/outline" ];
           };
         } ];
@@ -248,6 +249,8 @@
             test "${if outlineSystem.config.systemd.services.redis-outline.serviceConfig.PrivateUsers then "1" else "0"}" = 0
             test "${toString outlineSystem.config.services.redis.servers.outline.appendOnly}" = 1
             test "${outlineSystem.config.services.redis.servers.outline.bind}" = 127.0.0.1
+            test "${toString outlineSystem.config.services.redis.servers.outline.port}" = 6380
+            test "${outlineSystem.config.services.hanix.hanixapp.outline.databaseHost}" = 192.0.2.10
             test "${outlineSystem.config.services.redis.servers.outline.settings.dir}" = /srv/hanix/apps/outline/redis
             test "${toString (builtins.elem outlineSystem.config.services.hanix.hanixapp.outline.dataPath outlineSystem.config.services.hanix.hanixapp.outline.storage)}" = 1
             test -n "${toString outlineSystem.config.services.hanix.hanixapp.outline.package}"

@@ -45,11 +45,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798203193,
-        "narHash": "sha256-Vi+ZkKQbLwpqjGjCJCCRUSzFLbcMHHTWhIsfhcbSHdY=",
+        "lastModified": 1798204564,
+        "narHash": "sha256-5kWfS+L6pQr80zFT7uRfxdopYQ2chkljwCMQgS321Fo=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-forgejo",
-        "rev": "280860348b1c94373275317f11d8040b0a0eefd3",
+        "rev": "7bd93d186d5289c24330a2e77d18dc382a9ae324",
         "type": "github"
       },
       "original": {

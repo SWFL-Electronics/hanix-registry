@@ -172,11 +172,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798184411,
-        "narHash": "sha256-mdq9skH0E+oxVyGuQWNheX5s/LmRnrOcx8q4zM2TjY0=",
+        "lastModified": 1798184721,
+        "narHash": "sha256-l3Z/QvGXp6Xz2i68qXN/8005N0Ml3kMECZL1TOy2e0Q=",
         "owner": "SWFL-Electronics",
         "repo": "hanix-postgresql",
-        "rev": "8b67254bf0f93c8930a1150c4ff3c044aeb2abcd",
+        "rev": "bf7e7bc527bbb959a7fb23ef84aee06b3169a0b7",
         "type": "github"
       },
       "original": {

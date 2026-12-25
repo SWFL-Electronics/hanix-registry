@@ -15,7 +15,7 @@
     postgresql.inputs.nixpkgs.follows = "nixpkgs";
     forgejo.url = "github:SWFL-Electronics/hanix-forgejo/main";
     vaultwarden.url = "github:SWFL-Electronics/hanix-vaultwarden/main";
-    authentik.url = "github:SWFL-Electronics/hanix-authentik/95a1934";
+    authentik.url = "github:SWFL-Electronics/hanix-authentik/f3e60605a380bf070e801ad4ee342191e41d0956";
   };
 
   outputs = { self, nixpkgs, hanix, portal, resume, outline, postgresql, forgejo, vaultwarden, authentik, ... }:
